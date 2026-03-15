@@ -15,12 +15,25 @@ typedef struct
     size_t capacity;
 } Vector;
 
+void base_vector_realloc(Vector *vector)
+{
+    size_t new_capacity;
+    if (vector->capacity == 0)
+    {
+        new_capacity = BASE_VECTOR_INITIAL_CAPACITY;
+    }
+    else
+    {
+        new_capacity = vector->capacity * BASE_VECTOR_GROW_FACTOR;
+    }
+    vector->items = (int *)realloc(vector->items, sizeof(int) * new_capacity);
+    vector->capacity = new_capacity;
+}
+
 Vector base_vector_create()
 {
-    Vector vector;
-    vector.items = (int *)malloc(sizeof(int) * BASE_VECTOR_INITIAL_CAPACITY);
-    vector.size = 0;
-    vector.capacity = BASE_VECTOR_INITIAL_CAPACITY;
+    Vector vector = {0};
+    base_vector_realloc(&vector);
     return vector;
 }
 
@@ -28,20 +41,41 @@ void base_vector_append(Vector *vector, int item)
 {
     if (vector->size + 1 > vector->capacity)
     {
-        size_t new_capacity;
-        if (vector->capacity == 0)
-        {
-            new_capacity = BASE_VECTOR_INITIAL_CAPACITY;
-        }
-        else
-        {
-            new_capacity = vector->capacity * BASE_VECTOR_GROW_FACTOR;
-        }
-        vector->items = (int *)realloc(vector->items, sizeof(int) * new_capacity);
-        vector->capacity = new_capacity;
+        base_vector_realloc(vector);
     }
 
     *(vector->items + vector->size++) = item;
+}
+
+void base_vector_insert(Vector *vector, int item, int index)
+{
+    if (index > vector->size || index < 0)
+    {
+        fprintf(stderr, "[ERROR %s:%d] Vector out of bound acess: index %d vector size %zu\n", __FILE_NAME__, __LINE__, index, vector->size);
+        exit(1);
+    }
+
+    if (vector->size + 1 > vector->capacity)
+    {
+        base_vector_realloc(vector);
+    }
+
+    if (index == vector->size)
+    {
+        base_vector_append(vector, item);
+        return;
+    }
+
+    if (vector->size > 1)
+    {
+        size_t size = sizeof(int) * vector->size;
+        void *source = vector->items + index;
+        void *destination = vector->items + index + 1;
+        memmove(destination, source, size);
+    }
+
+    *(vector->items + index) = item;
+    vector->size++;
 }
 
 void base_vector_remove_at(Vector *vector, int index)
@@ -87,6 +121,9 @@ int main(void)
         base_vector_append(&vector, i);
     }
     base_vector_remove_at(&vector, 2);
+    base_vector_print(&vector);
+
+    base_vector_insert(&vector, 10, 2);
     base_vector_print(&vector);
 
     return 0;
