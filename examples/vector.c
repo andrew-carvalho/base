@@ -1,7 +1,7 @@
 #include <stdio.h>
 
-#define BASE_DS_IMPLEMENTATION
-#include "../src/base_ds.h"
+#define BASE_VECTOR_IMPLEMENTATION
+#include "../src/base_vector.h"
 
 int main(void)
 {

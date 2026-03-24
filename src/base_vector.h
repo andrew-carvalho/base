@@ -1,11 +1,9 @@
-#ifndef BASE_DS
-#define BASE_DS
+#ifndef BASE_VECTOR
+#define BASE_VECTOR
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// NOTE(andrew): Vector (Dynamic array)
 #define BASE_VECTOR_INITIAL_CAPACITY 2
 #define BASE_VECTOR_GROW_FACTOR 2
 
@@ -15,7 +13,7 @@ typedef struct
     size_t capacity;
 } base_VectorHeader;
 
-#ifdef BASE_DS_IMPLEMENTATION
+#ifdef BASE_VECTOR_IMPLEMENTATION
 
 #define base_vector_create(vector)                                                                                        \
     do                                                                                                                    \
