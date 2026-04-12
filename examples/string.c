@@ -65,5 +65,11 @@ int main(int argc, char *argv[])
     base_sv_println(hh);
     free(hh.data);
 
+    printf("-----------------------------------------------------\n");
+    base_StringView base_name = base_sv_from_cstr("Andrew ");
+    base_StringView sure_name = base_sv_from_cstr("Ignacio");
+    base_StringView literal_name = base_sv_append(base_name, sure_name);
+    base_sv_println(literal_name);
+
     return 0;
 }

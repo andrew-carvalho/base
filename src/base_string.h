@@ -26,6 +26,7 @@ base_StringView base_sv_chop_by_line(base_StringView *input);
 base_StringView base_sv_chop_by_space(base_StringView *input);
 void base_sv_print(base_StringView input);
 void base_sv_println(base_StringView input);
+base_StringView base_sv_append(base_StringView first_string, base_StringView second_string);
 
 #ifdef BASE_STRING_IMPLEMENTATION
 base_StringView base_sv_from_cstr(char *string)
@@ -184,6 +185,20 @@ void base_sv_print(base_StringView input)
 void base_sv_println(base_StringView input)
 {
     printf("%.*s\n", (int)input.size, input.data);
+}
+
+base_StringView base_sv_append(base_StringView first_string, base_StringView second_string)
+{
+    size_t new_size = first_string.size + second_string.size;
+
+    char *buffer = malloc(sizeof(char) * new_size);
+    memcpy(buffer, first_string.data, first_string.size);
+    memcpy(buffer + first_string.size, second_string.data, second_string.size);
+
+    return (base_StringView){
+        .data = buffer,
+        .size = new_size,
+    };
 }
 #endif
 #endif
