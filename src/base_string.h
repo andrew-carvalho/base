@@ -13,6 +13,13 @@ typedef struct
     size_t size;
 } base_StringView;
 
+typedef struct
+{
+    char *data;
+    size_t index;
+    size_t size;
+} base_StringBuilder;
+
 base_StringView base_sv_from_cstr(char *string);
 base_StringView base_sv_from_file(char *filepath);
 char *base_sv_to_cstr(base_StringView input);
@@ -27,6 +34,13 @@ base_StringView base_sv_chop_by_space(base_StringView *input);
 void base_sv_print(base_StringView input);
 void base_sv_println(base_StringView input);
 base_StringView base_sv_append(base_StringView first_string, base_StringView second_string);
+
+base_StringBuilder base_sb_create(size_t size);
+void base_sb_append_sv(base_StringBuilder *builder, base_StringView string);
+void base_sb_append_cstr(base_StringBuilder *builder, char *string);
+base_StringView base_sb_to_sv(base_StringBuilder *builder);
+char *base_sb_to_cstr(base_StringBuilder *builder);
+void base_sb_destroy(base_StringBuilder *builder);
 
 #ifdef BASE_STRING_IMPLEMENTATION
 base_StringView base_sv_from_cstr(char *string)
@@ -199,6 +213,63 @@ base_StringView base_sv_append(base_StringView first_string, base_StringView sec
         .data = buffer,
         .size = new_size,
     };
+}
+
+base_StringBuilder base_sb_create(size_t size)
+{
+    return (base_StringBuilder){
+        .data = malloc(sizeof(char) * size),
+        .index = 0,
+        .size = size,
+    };
+}
+
+void base_sb_append_sv(base_StringBuilder *builder, base_StringView string)
+{
+    if (builder->index + string.size > builder->size)
+    {
+        return;
+    }
+
+    memcpy(builder->data + builder->index, string.data, string.size);
+    builder->index += string.size;
+}
+
+void base_sb_append_cstr(base_StringBuilder *builder, char *string)
+{
+    if (builder->index + strlen(string) > builder->size)
+    {
+        return;
+    }
+
+    memcpy(builder->data + builder->index, string, strlen(string));
+    builder->index += strlen(string);
+}
+
+base_StringView base_sb_to_sv(base_StringBuilder *builder)
+{
+    int new_size = builder->index;
+    char *buffer = malloc(sizeof(char) * builder->index);
+    memcpy(buffer, builder->data, new_size);
+    return (base_StringView){
+        .data = buffer,
+        .size = new_size,
+    };
+}
+
+char *base_sb_to_cstr(base_StringBuilder *builder)
+{
+    int new_size = builder->index + 1;
+    char *string = malloc(sizeof(char) * new_size);
+    memcpy(string, builder->data, new_size);
+    return string;
+}
+
+void base_sb_destroy(base_StringBuilder *builder)
+{
+    builder->index = 0;
+    builder->size = 0;
+    free(builder->data);
 }
 #endif
 #endif
